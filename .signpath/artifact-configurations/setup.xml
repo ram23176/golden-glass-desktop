@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration — slug: "setup"
+  Input: the GitHub artifact "to-sign-setup" (a zip with GoldenGlass-Setup.exe),
+  produced by scripts/ci_release.ps1 -Stage installer.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="GoldenGlass-Setup.exe" product-name="Golden Glass Desktop">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

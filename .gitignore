@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/*
+!dist/.gitkeep
+*.spec
+!scripts/GoldenGlass.spec
+# build-এর সময় স্বয়ংক্রিয়ভাবে তৈরি হয় (scripts/make_assets.py)
+scripts/version_info.txt
+installer/images/*.bmp
+assets/images/logo.ico

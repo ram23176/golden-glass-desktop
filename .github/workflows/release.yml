@@ -1,0 +1,131 @@
+# Golden Glass Desktop — Release build
+#
+# চলে: "v*" ট্যাগ push করলে (যেমন v1.0.0), অথবা Actions ট্যাবে "Run workflow" চাপলে।
+# সব কাজ GitHub-এর নিজস্ব (GitHub-hosted) Windows মেশিনে হয় — SignPath Foundation-এর শর্ত।
+#
+# স্বাক্ষর (SignPath) চালু হয় তখনই, যখন রিপোজিটরিতে এগুলো সেট থাকে:
+#   Settings → Secrets and variables → Actions
+#     Variables:  SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG
+#     Secret:     SIGNPATH_API_TOKEN
+# এগুলো না থাকলে স্বাক্ষরহীন Installer তৈরি হয় (SignPath অনুমোদনের আগে এভাবেই চলবে)।
+#
+# স্বাক্ষর চালু থাকলে প্রতিটি রিলিজে SignPath-এ দুটি অনুরোধ যায় — দুটোই Approver-কে হাতে অনুমোদন দিতে হয়:
+#   ১) GoldenGlass.exe + Uninstaller     ২) GoldenGlass-Setup.exe
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write      # GitHub Release তৈরি
+  actions: read        # SignPath-কে artifact পড়তে দেওয়া
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      GG_SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && 'true' || 'false' }}
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install build dependencies (exact versions)
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Static checks
+        run: python -m pyflakes main.py app scripts tests
+
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider
+
+      - name: Install Inno Setup 6 if missing
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Build app (and extract the uninstaller when signing)
+        run: ./scripts/ci_release.ps1 -Stage build
+
+      # ---------- স্বাক্ষর ১: GoldenGlass.exe + Uninstaller ----------
+      - name: Upload files to sign (app + uninstaller)
+        if: env.GG_SIGN == 'true'
+        id: upload-app
+        uses: actions/upload-artifact@v4
+        with:
+          name: to-sign-app
+          path: dist/signing/to-sign/
+          if-no-files-found: error
+
+      - name: Sign app + uninstaller (SignPath)
+        if: env.GG_SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: dist/signing/signed
+
+      - name: Build installer with the signed app + uninstaller
+        if: env.GG_SIGN == 'true'
+        run: ./scripts/ci_release.ps1 -Stage installer
+
+      # ---------- স্বাক্ষর ২: GoldenGlass-Setup.exe ----------
+      - name: Upload installer to sign
+        if: env.GG_SIGN == 'true'
+        id: upload-setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: to-sign-setup
+          path: dist/signing/setup/
+          if-no-files-found: error
+
+      - name: Sign installer (SignPath)
+        if: env.GG_SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 86400
+          output-artifact-directory: dist/signing/setup-signed
+
+      # ---------- প্রকাশ ----------
+      - name: Finalize (copy + SHA256)
+        run: ./scripts/ci_release.ps1 -Stage finalize
+
+      - name: Keep the installer as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldenGlass-Setup
+          path: dist/release/
+
+      - name: Create draft GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $signed = if ($env:GG_SIGN -eq 'true') { 'Signed by SignPath Foundation (free code signing provided by SignPath.io).' } else { 'Unsigned build — Windows SmartScreen will warn; Smart App Control blocks it. See README.' }
+          $notes = "Golden Glass Desktop $env:GITHUB_REF_NAME`n`n$signed`n`nSHA256: $(Get-Content dist/release/GoldenGlass-Setup.exe.sha256.txt)`n`nCode signing policy: https://github.com/$env:GITHUB_REPOSITORY/blob/main/CODE_SIGNING_POLICY.md"
+          gh release create $env:GITHUB_REF_NAME dist/release/GoldenGlass-Setup.exe dist/release/GoldenGlass-Setup.exe.sha256.txt --draft --title "Golden Glass Desktop $env:GITHUB_REF_NAME" --notes $notes

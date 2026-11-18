@@ -1,0 +1,40 @@
+﻿Golden Glass Desktop — Please read before installing
+====================================================
+
+✔ Completely free — no ads, no license key, no subscription.
+✔ No personal data is collected or sent over the internet.
+✔ No Administrator permission needed — installs only for your user account.
+✔ No Windows system files are modified. Folder colors, drive icons and
+  wallpapers can all be restored from inside the app.
+✔ Requires: Windows 10 or 11 (64-bit).
+
+
+About the Windows SmartScreen warning
+-------------------------------------
+This installer does not have a digital signature (Code Signing Certificate) yet.
+Windows may therefore show "Windows protected your PC" when you run it.
+This does not mean the file is harmful — Microsoft simply does not know this
+publisher yet.
+
+If you downloaded the file from a source you trust:
+  click "More info" → "Run anyway".
+
+To be sure, compare the SHA256 value provided with the file
+(in PowerShell:  Get-FileHash .\GoldenGlass-Setup.exe).
+
+
+Smart App Control (Windows 11 only)
+-----------------------------------
+If "Smart App Control" is on, Windows blocks unsigned programs completely —
+there is no "Run anyway" button, and Golden Glass Desktop will not run.
+
+Check it in: Windows Security → App & browser control → Smart App Control.
+Turning it off is entirely your decision. Note that on some Windows versions,
+turning it back on later may require resetting Windows.
+
+
+Uninstalling
+------------
+Settings → Apps → Installed apps → Golden Glass Desktop → Uninstall.
+Drive icons and the right-click menu are restored automatically.
+You will be asked before folder colors are restored and before your data is deleted.

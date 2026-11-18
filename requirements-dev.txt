@@ -1,0 +1,6 @@
+# ডেভেলপমেন্ট ও টেস্টিং-এর জন্য অতিরিক্ত প্যাকেজ (অ্যাপের সঙ্গে বিতরণ হয় না)
+-r requirements.txt
+pytest>=8.0
+coverage>=7.0
+pyflakes>=3.0
+pyinstaller>=6.10

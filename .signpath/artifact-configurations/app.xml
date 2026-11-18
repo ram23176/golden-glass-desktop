@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration — slug: "app"
+  Input: the GitHub artifact "to-sign-app" (a zip with GoldenGlass.exe and uninst.exe),
+  produced by scripts/ci_release.ps1 -Stage build.
+  Copy this into SignPath (Project → Artifact configurations) during onboarding.
+  File metadata restrictions (product-name / product-version) are added there as SignPath requires.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="GoldenGlass.exe" product-name="Golden Glass Desktop">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="uninst.exe">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

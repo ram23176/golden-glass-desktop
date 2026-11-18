@@ -1,0 +1,13 @@
+Bundled wallpapers — source and license
+=======================================
+
+hanuman/Devotional Hanuman_ Twelve Heroic Visions (1).png
+    Created by the Golden Glass Desktop author for this project.
+    License: MIT (same as the project, see LICENSE).
+
+radha_krishna/Radha and Krishna at Sunset (1).png
+    Created by the Golden Glass Desktop author for this project.
+    License: MIT (same as the project, see LICENSE).
+
+Rule: only add images that you created yourself or that are explicitly licensed for free
+redistribution (e.g. CC0 / public domain). Add one entry here for every new image.

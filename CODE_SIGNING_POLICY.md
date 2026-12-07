@@ -1,10 +1,12 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/),
-certificate by [SignPath Foundation](https://signpath.org/).
+**Current status: releases are unsigned.** An application to the
+[SignPath Foundation](https://signpath.org/) open source program was not approved yet because the
+project is still new; it will be resubmitted once the project is more widely known. See the status
+note in the [README](README.md#-code-signing).
 
-*(Until the SignPath Foundation application is approved, releases are unsigned. See the
-status note in the [README](README.md#-code-signing).)*
+This policy describes how signing will work once a certificate is available. The signing pipeline
+is already in place and stays disabled until then.
 
 ## What is signed
 

@@ -8,12 +8,15 @@
 
 ## 🔏 Code signing
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/) — see the [Code signing policy](CODE_SIGNING_POLICY.md).
+Releases are currently **unsigned** (no code signing certificate) — see the [Code signing policy](CODE_SIGNING_POLICY.md).
 
-> **বর্তমান অবস্থা:** SignPath Foundation-এ আবেদন এখনো অনুমোদিত হয়নি, তাই এখনকার রিলিজ **স্বাক্ষরহীন**।
-> অনুমোদনের পর GitHub Actions (`.github/workflows/release.yml`) নিজে থেকেই `GoldenGlass.exe`, Uninstaller ও
-> `GoldenGlass-Setup.exe`-এ স্বাক্ষর দেবে; প্রকাশকের নাম দেখাবে **SignPath Foundation**।
+> **বর্তমান অবস্থা:** রিলিজগুলো এখন **স্বাক্ষরহীন**। Windows প্রথমবার নীল সতর্কবার্তা দেখালে
+> **More info → Run anyway** চাপুন (নিচের "SmartScreen ও Smart App Control" দেখুন)।
+> বিনামূল্যের ওপেন সোর্স স্বাক্ষরের জন্য SignPath Foundation-এ আবেদন করা হয়েছিল; প্রজেক্টটি নতুন হওয়ায়
+> (এখনো যথেষ্ট পরিচিতি নেই) এবার অনুমোদন মেলেনি। প্রজেক্ট পরিচিত হলে আবার আবেদন করা হবে।
+> স্বাক্ষরের সব ব্যবস্থা (`.github/workflows/release.yml`, `.signpath/`) তৈরি আছে — অনুমোদন পেলে শুধু সেটিং বসালেই চালু হবে।
+>
+> ⭐ প্রজেক্টটি ভালো লাগলে GitHub-এ একটা **Star** দিন বা বন্ধুদের সাথে শেয়ার করুন — এতেই স্বাক্ষর পাওয়ার পথ সহজ হয়।
 
 ---
 
@@ -289,7 +292,8 @@ EXE ও Installer-এ **ডিজিটাল স্বাক্ষর নেই
 | Smart App Control **চালু** (Windows 11-এর নতুন ইনস্টলে) | "An Application Control policy has blocked this file" — কোনো বোতাম নেই | চলবে না। হয় Smart App Control বন্ধ করতে হবে (Windows Security → App & browser control), নয়তো স্বাক্ষরিত সংস্করণ লাগবে |
 
 > SmartScreen বা Smart App Control **এড়িয়ে যাওয়ার কোনো কৌশল এই প্রজেক্টে নেই এবং থাকবে না।**
-> এই প্রজেক্টের পরিকল্পনা: **SignPath Foundation**-এর বিনামূল্যের ওপেন সোর্স স্বাক্ষর (উপরের "Code signing" দেখুন)।
+> এই প্রজেক্টের পরিকল্পনা: প্রজেক্ট পরিচিত হলে **SignPath Foundation**-এর বিনামূল্যের ওপেন সোর্স স্বাক্ষরে আবার আবেদন (উপরের "Code signing" দেখুন)।
+> Smart App Control চালু থাকা PC-তে ততদিন সোর্স থেকে চালানো যায়: `.\.venv\Scripts\python.exe main.py`।
 > GitHub-এ Release build: `v*` ট্যাগ push করলে `.github/workflows/release.yml` চলে — স্বাক্ষর চালু থাকলে
 > দুবার SignPath-এ অনুমোদন চায় (১: অ্যাপ + Uninstaller, ২: Installer)। স্থানীয় build (`build.ps1`) সবসময় স্বাক্ষরহীন।
 >

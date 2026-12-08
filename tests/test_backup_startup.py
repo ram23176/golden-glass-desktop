@@ -156,6 +156,62 @@ def test_startup_enable_disable(monkeypatch):
         ss.disable()
 
 
+@windows_only
+def test_startup_refresh_skipped_in_sandbox(monkeypatch):
+    """টেস্ট/bundle যাচাইয়ের সময় আসল স্টার্টআপ কমান্ড বদলানো যাবে না।"""
+    import winreg
+    from app.core import paths
+    from app.services import startup_service as ss
+    monkeypatch.setattr(ss, "VALUE_NAME", "GoldenGlassDesktop_PYTEST")
+    try:
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, ss.RUN_KEY) as k:
+            winreg.SetValueEx(k, ss.VALUE_NAME, 0, winreg.REG_SZ, '"C:\\old\\GoldenGlass.exe" --startup')
+        monkeypatch.setattr(paths, "SANDBOX", True)
+        ss.refresh_command()
+        assert ss._read(ss.RUN_KEY, ss.VALUE_NAME) == '"C:\\old\\GoldenGlass.exe" --startup'
+        monkeypatch.setattr(paths, "SANDBOX", False)
+        ss.refresh_command()
+        assert ss._read(ss.RUN_KEY, ss.VALUE_NAME) == ss.command()
+    finally:
+        ss.disable()
+
+
+# ---------------- Explorer Right-click মেনু ----------------
+@windows_only
+def test_context_menu_refresh_fixes_stale_command(monkeypatch, qapp):
+    """মেনু ভুল প্রোগ্রাম বা মুছে যাওয়া আইকনের দিকে থাকলে অ্যাপ চালু হলে নিজেই ঠিক হয়।"""
+    import winreg
+    from app.core import paths
+    from app.core.i18n import get_strings
+    from app.services import shell_integration as si
+    # আসল Directory\shell নয় — Explorer-এ দেখা যায় না এমন আলাদা key
+    monkeypatch.setattr(si, "KEY_PATH", r"Software\GoldenGlassPytest\FolderColor")
+    monkeypatch.setattr(paths, "SANDBOX", False)
+    strings = get_strings("en")
+    first = si.FOLDER_COLORS[0][0]
+    cmd_key = f"{si.KEY_PATH}\\shell\\00_{first}\\command"
+    try:
+        assert si.refresh(strings) is False                 # মেনু বন্ধ → কিছুই করা হয় না
+        si.register(strings)
+        assert si.is_current() and si.refresh(strings) is False
+
+        # build-এর পুরনো বাগের মতো: main.py ছাড়া python.exe
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, cmd_key) as k:
+            winreg.SetValueEx(k, "", 0, winreg.REG_SZ, f'"python.exe" "--folder-color" "{first}" "%1"')
+        assert not si.is_current()
+        monkeypatch.setattr(paths, "SANDBOX", True)
+        assert si.refresh(strings) is False                 # টেস্ট/যাচাইয়ে ছোঁয়া হয় না
+        monkeypatch.setattr(paths, "SANDBOX", False)
+        assert si.refresh(strings) is True and si.is_current()
+
+        (si.SHELL_ICON_DIR / "golden-glass.ico").unlink()  # আইকন মুছে গেলেও আবার লেখা হয়
+        assert not si.is_current()
+        assert si.refresh(strings) is True and si.is_current()
+    finally:
+        si.unregister()
+        si._delete_tree(winreg.HKEY_CURRENT_USER, r"Software\GoldenGlassPytest")
+
+
 # ---------------- Single instance নাম ----------------
 @windows_only
 def test_server_name_same_for_short_and_long_paths(tmp_path, monkeypatch):

@@ -14,6 +14,7 @@ from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 
 from app.controllers.app_controller import AppController
+from app.core import paths
 from app.services import shell_integration
 from app.services.folder_color_service import FolderColorService, normalize
 from app.services.folder_icon_renderer import (
@@ -51,6 +52,11 @@ class FolderController(QObject):
         self._selected: list[str] = []
         self._version = 0                     # Explorer আইকনের ছবি নতুন করে পড়ার জন্য
         self._menu_enabled = shell_integration.is_registered()
+        if self._menu_enabled:
+            try:                                  # মেনু অন্য প্রোগ্রাম/পুরনো পাথের দিকে থাকলে ঠিক করা
+                shell_integration.refresh(app_ctrl.strings)
+            except OSError as exc:
+                log.warning("Right-click মেনু হালনাগাদ ব্যর্থ: %s", exc)
         if bool(settings.get("folder_context_menu")) != self._menu_enabled:
             settings.set("folder_context_menu", self._menu_enabled)
         app_ctrl.languageChanged.connect(self._on_language_changed)
@@ -249,7 +255,7 @@ class FolderController(QObject):
             self.notify.emit("fc_n_menu_on", [])
 
     def _on_language_changed(self) -> None:
-        if self._menu_enabled:     # মেনুর লেখা নতুন ভাষায়
+        if self._menu_enabled and not paths.SANDBOX:     # মেনুর লেখা নতুন ভাষায়
             try:
                 shell_integration.register(self._app.strings)
             except OSError as exc:

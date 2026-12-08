@@ -1,7 +1,7 @@
 # 🖥️ Golden Glass Desktop
 
 সম্পূর্ণ বিনামূল্যের, 3D Golden Glassmorphism ডিজাইনের Windows Desktop Customization Software।
-**ভার্সন 1.0.0 · Free Edition · Windows 10/11 (64-bit)**
+**ভার্সন 1.0.1 · Free Edition · Windows 10/11 (64-bit)**
 
 ওপেন সোর্স — [MIT License](LICENSE) · [তৃতীয় পক্ষের লাইসেন্স](THIRD_PARTY_NOTICES.md) ·
 [Code signing policy](CODE_SIGNING_POLICY.md) · গোপনীয়তা: অ্যাপ কোনো তথ্য ইন্টারনেটে পাঠায় না।

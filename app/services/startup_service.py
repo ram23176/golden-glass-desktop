@@ -9,6 +9,7 @@ Administrator লাগে না। Task Manager → Startup apps-এও এট
 import logging
 import sys
 
+from app.core import paths
 from app.services.shell_integration import launcher_parts
 
 log = logging.getLogger(__name__)
@@ -64,6 +65,8 @@ def disable() -> None:
 
 def refresh_command() -> None:
     """অ্যাপের ফোল্ডার বদলালে (যেমন ইনস্টলের পরে) রেজিস্ট্রির কমান্ডও হালনাগাদ।"""
+    if paths.SANDBOX:
+        return
     if IS_WINDOWS and status() == "on" and _read(RUN_KEY, VALUE_NAME) != command():
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:

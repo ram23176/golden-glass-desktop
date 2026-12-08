@@ -19,6 +19,7 @@ from PySide6.QtCore import QByteArray, QRectF, Qt
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
+from app.core import paths
 from app.core.paths import APP_ICON, RESOURCE_DIR, USER_DATA_DIR
 from app.services.folder_icon_renderer import FOLDER_COLORS, ICO_SIZES, build_ico, folder_ico_bytes
 
@@ -79,6 +80,35 @@ def is_registered() -> bool:
         return True
     except OSError:
         return False
+
+
+def _read_value(path: str, name: str = "") -> str | None:
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
+            return winreg.QueryValueEx(key, name)[0]
+    except OSError:
+        return None
+
+
+def is_current() -> bool:
+    """রেজিস্ট্রির মেনু কি এই প্রোগ্রাম ও এই আইকন ফোল্ডারের দিকেই নির্দেশ করছে?"""
+    first = FOLDER_COLORS[0][0]
+    command = _read_value(f"{KEY_PATH}\\shell\\00_{first}\\command")
+    logo = _read_value(KEY_PATH, "Icon")
+    expected_logo = SHELL_ICON_DIR / "golden-glass.ico"
+    return (command == build_command("--folder-color", first)
+            and logo == str(expected_logo) and expected_logo.is_file())
+
+
+def refresh(strings: dict[str, str]) -> bool:
+    """মেনু চালু কিন্তু পুরনো/ভুল প্রোগ্রামের দিকে নির্দেশ করলে (যেমন অ্যাপ ইনস্টল বা সরানোর পরে)
+    নতুন করে লেখে। নতুন করে লিখলে True।"""
+    if not IS_WINDOWS or paths.SANDBOX or not is_registered() or is_current():
+        return False
+    register(strings)
+    log.info("Explorer Right-click মেনুর পুরনো কমান্ড হালনাগাদ করা হয়েছে")
+    return True
 
 
 def _delete_tree(root, path: str) -> None:

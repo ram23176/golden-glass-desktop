@@ -37,6 +37,9 @@ APP_ICON = ASSETS_DIR / "images" / "logo.svg"
 BUNDLED_WALLPAPER_DIR = ASSETS_DIR / "wallpapers"   # সফটওয়্যারের সঙ্গে আসা ছবি (শুধু পড়া)
 
 USER_DATA_DIR = _user_data_dir()
+# টেস্ট/bundle যাচাইয়ের আলাদা ডেটা ফোল্ডার — তখন অ্যাপ নিজে থেকে রেজিস্ট্রি (Right-click মেনু,
+# স্টার্টআপ) নতুন করে লেখে না, নইলে আসল মেনু temp ফোল্ডার বা ভুল প্রোগ্রামের দিকে চলে যায়
+SANDBOX = bool(os.environ.get("GOLDENGLASS_DATA_DIR"))
 DATABASE_PATH = USER_DATA_DIR / "goldenglass.db"
 LOG_DIR = USER_DATA_DIR / "logs"
 USER_WALLPAPER_DIR = USER_DATA_DIR / "wallpapers"   # ব্যবহারকারীর যোগ করা ছবির কপি

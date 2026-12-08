@@ -3,6 +3,6 @@ installer, About পেজ ও window title — সব জায়গায় 
 
 APP_NAME = "Golden Glass Desktop"
 APP_ID = "GoldenGlassDesktop"          # ফোল্ডার/রেজিস্ট্রি নামের জন্য (স্পেস ছাড়া)
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 APP_EDITION = "Free Edition"
 PUBLISHER = "Golden Glass"

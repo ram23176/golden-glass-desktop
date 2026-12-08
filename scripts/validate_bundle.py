@@ -68,7 +68,7 @@ def main() -> int:
         g.app_controller.setLanguage(lang)
         for theme in ("golden_glass", "light_glass"):
             g.themes.applyTheme(theme)
-            for i in range(10):
+            for i in range(11):
                 win.setProperty("currentIndex", i)
                 pump(120)
     for wid in ("clock", "system", "shortcuts"):
@@ -82,7 +82,7 @@ def main() -> int:
     if problems:
         print("✗ bundle-এ QML সমস্যা:\n" + "\n".join(problems[:20]))
         return 1
-    print(f"✓ bundle ঠিক আছে — সব ১০টি পেজ × ২ ভাষা × ২ থিম ও ৩টি উইজেট, শুধু bundle-এর QML ({QML_DIR.name}) দিয়ে")
+    print(f"✓ bundle ঠিক আছে — সব ১১টি পেজ × ২ ভাষা × ২ থিম ও ৩টি উইজেট, শুধু bundle-এর QML ({QML_DIR.name}) দিয়ে")
     return 0
 
 

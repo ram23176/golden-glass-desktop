@@ -28,6 +28,7 @@ from PySide6.QtWidgets import QApplication
 
 from app.controllers.app_controller import AppController
 from app.controllers.backup_controller import BackupController
+from app.controllers.cleaner_controller import CleanerController
 from app.controllers.drive_controller import DriveController
 from app.controllers.folder_controller import FolderController
 from app.controllers.system_controller import SystemController
@@ -197,7 +198,9 @@ class GoldenGlassApp:
         self.widgets = WidgetController(WidgetService(self.db), self.system_monitor, self.app_controller)
         self.system = SystemController(self.settings)
         self.backup = BackupController(self.db, self.settings)
-        self.tray = TrayController(self.qt_app, self.app_controller, self.wallpapers, self.themes)
+        self.cleaner = CleanerController(self.settings)
+        self.tray = TrayController(self.qt_app, self.app_controller, self.wallpapers, self.themes,
+                                   cleaner=self.cleaner)
         self.app_controller.set_tray_available(self.tray.available)
 
         # অন্য কপি (বা Explorer মেনু) থেকে আসা বার্তা শোনা
@@ -226,6 +229,7 @@ class GoldenGlassApp:
         ctx.setContextProperty("Widgets", self.widgets)
         ctx.setContextProperty("System", self.system)
         ctx.setContextProperty("Backup", self.backup)
+        ctx.setContextProperty("Cleaner", self.cleaner)
         self.engine.load(QUrl.fromLocalFile(str(MAIN_QML)))
 
         if self.ok():
@@ -248,6 +252,7 @@ class GoldenGlassApp:
             self.engine.load(QUrl.fromLocalFile(str(UI_DIR / "qml" / "DesktopWidgets.qml")))
             self.widgets.settingsRequested.connect(self._open_widget_settings)
             self.widgets.notify.connect(self._background_notice)
+            self.cleaner.notify.connect(self._background_notice)     # Tray থেকে RAM পরিষ্কারের ফল
             self.drives.notify.connect(
                 lambda key, args: self._background_notice(key, args) if key == "dr_n_new_drive" else None)
 

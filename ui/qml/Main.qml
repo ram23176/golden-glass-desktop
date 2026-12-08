@@ -30,6 +30,7 @@ Window {
         { key: "nav_wallpapers",    icon: "image" },
         { key: "nav_folder_color",  icon: "folder" },
         { key: "nav_drive_monitor", icon: "drive" },
+        { key: "nav_cleaner",       icon: "broom" },
         { key: "nav_widgets",       icon: "widgets" },
         { key: "nav_appearance",    icon: "sparkle" },
         { key: "nav_settings",      icon: "settings" },
@@ -134,6 +135,10 @@ Window {
         function onNotify(key, args) { win.showNotice(key, args) }
     }
     Connections {
+        target: Cleaner
+        function onNotify(key, args) { win.showNotice(key, args) }
+    }
+    Connections {
         target: App
         function onNavigateRequested(key) { win.navigate(key) }
     }
@@ -187,6 +192,7 @@ Window {
                 WallpaperPage { objectName: "wallpaperPage" }
                 FolderColorPage { objectName: "folderPage" }
                 DrivePage { objectName: "drivePage" }
+                CleanerPage { objectName: "cleanerPage" }
                 WidgetsPage { objectName: "widgetsPage" }
                 AppearancePage { objectName: "appearancePage" }
                 SettingsPage {}

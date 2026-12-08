@@ -1,6 +1,6 @@
 """System Tray আইকন — উইন্ডো বন্ধ করলেও Auto Wallpaper Changer চালু রাখে।
 
-মেনু: ড্যাশবোর্ড খুলুন · পরবর্তী ওয়ালপেপার · Pause/Resume · সম্পূর্ণ বন্ধ (Exit)
+মেনু: ড্যাশবোর্ড খুলুন · পরবর্তী ওয়ালপেপার · Pause/Resume · RAM পরিষ্কার · থিম · সেটিংস · সম্পূর্ণ বন্ধ (Exit)
 Tray আইকন সবসময় দৃশ্যমান — কোনো লুকানো ব্যাকগ্রাউন্ড প্রসেস নেই।
 Exit চাপলে টাইমারসহ পুরো অ্যাপ বন্ধ হয়।
 """
@@ -37,12 +37,13 @@ def _menu_style(accent: str) -> str:
 
 class TrayController(QObject):
     def __init__(self, qt_app: QApplication, app_ctrl: AppController,
-                 wallpapers: WallpaperController, themes=None, parent: QObject | None = None):
+                 wallpapers: WallpaperController, themes=None, cleaner=None, parent: QObject | None = None):
         super().__init__(parent)
         self._app = qt_app
         self._app_ctrl = app_ctrl
         self._wp = wallpapers
         self._themes = themes
+        self._cleaner = cleaner
         self._window: QWindow | None = None
         self._hint_shown = False
         self.available = QSystemTrayIcon.isSystemTrayAvailable()
@@ -65,12 +66,17 @@ class TrayController(QObject):
         self._act_settings = QAction(self._menu)
         self._act_settings.triggered.connect(lambda: self._open_page("nav_settings"))
         self._theme_menu = QMenu(self._menu)        # "থিম পরিবর্তন" — প্রতিটি থিম, বর্তমানটিতে ✓
+        self._act_clean_ram = QAction(self._menu)   # ফল Windows নোটিফিকেশনে (main.py)
+        if cleaner is not None:
+            self._act_clean_ram.triggered.connect(cleaner.cleanMemory)
 
         self._menu.addAction(self._act_open)
         self._menu.addSeparator()
         self._menu.addAction(self._act_next)
         self._menu.addAction(self._act_pause)
         self._menu.addSeparator()
+        if cleaner is not None:
+            self._menu.addAction(self._act_clean_ram)
         self._menu.addMenu(self._theme_menu)
         self._menu.addAction(self._act_settings)
         self._menu.addSeparator()
@@ -111,6 +117,7 @@ class TrayController(QObject):
         self._act_pause.setEnabled(self._wp.autoEnabled)
         self._act_exit.setText(t["tray_exit"])
         self._act_settings.setText(t["tray_settings"])
+        self._act_clean_ram.setText(t["tray_clean_ram"])
         self._theme_menu.setTitle(t["tray_theme"])
         self._rebuild_theme_menu()
 

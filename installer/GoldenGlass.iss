@@ -3,7 +3,7 @@
 ;  ফল: dist\GoldenGlass-Setup.exe
 ;
 ;  সরাসরি নয়, scripts\build.ps1 এটি চালায় (আগে PyInstaller দিয়ে dist\GoldenGlass তৈরি হয়)।
-;  হাতে চালাতে:  ISCC.exe /DAppVersion=1.0.1 installer\GoldenGlass.iss
+;  হাতে চালাতে:  ISCC.exe /DAppVersion=1.1.0 installer\GoldenGlass.iss
 ;
 ;  নীতি:
 ;   • Administrator লাগে না — শুধু বর্তমান ইউজারের জন্য (%LOCALAPPDATA%\Programs) ইনস্টল হয়
@@ -13,7 +13,7 @@
 ; =====================================================================
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.1.0"
 #endif
 #define AppName      "Golden Glass Desktop"
 #define AppExe       "GoldenGlass.exe"

@@ -61,4 +61,8 @@ def test_python_side_keys_exist():
     used |= {f"dr_kind_{k}" for k in ("ssd", "hdd", "usb", "removable", "network", "cdrom", "ram", "fixed", "unknown")}
     used |= {f"band_{b}" for b in ("good", "warn", "low", "critical")}
     used |= {f"band_range_{b}" for b in ("good", "warn", "low", "critical")}
+    from app.services.cleaner_service import CATEGORIES
+    used |= {f"cl_cat_{k}" for k in CATEGORIES} | {f"cl_cat_{k}_desc" for k in CATEGORIES}
+    used |= set(re.findall(r'"(cl_[a-z_]+)"', (ROOT / "app" / "controllers" / "cleaner_controller.py")
+                           .read_text(encoding="utf-8")))
     assert used - keys == set(), f"অনুপস্থিত key: {sorted(used - keys)}"

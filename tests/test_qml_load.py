@@ -6,7 +6,7 @@ import time
 import pytest
 from PySide6.QtCore import QCoreApplication, QtMsgType, qInstallMessageHandler
 
-PAGES = 10
+PAGES = 11
 
 
 @pytest.fixture(scope="module")
